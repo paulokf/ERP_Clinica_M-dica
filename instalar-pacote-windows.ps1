@@ -16,6 +16,12 @@
     .\instalar-pacote-windows.ps1 -Package .\erp-clinica-medica-completo-20260902T121306Z.tar.gz -SetupDb
 .EXAMPLE
     .\instalar-pacote-windows.ps1 -Dest D:\aplicacoes\erp-clinica-medica -DryRun
+
+.NOTES
+    Senha do root do MariaDB, quando -SetupDb é usado: informe por
+    -RootPassword (SecureString), pela variável de ambiente
+    ERP_MARIADB_ROOT_PASSWORD ou deixe o instalador perguntar. Ela nunca é
+    passada na linha de comando do cliente MariaDB.
 #>
 [CmdletBinding()]
 param(
@@ -23,7 +29,7 @@ param(
     [string]$Dest = "",
     [string]$DbName = "erp_clinica",
     [string]$DbUser = "erp_app",
-    [string]$RootPassword = "",
+    [System.Security.SecureString]$RootPassword = $null,
     [int]$DbPort = 3306,
     [switch]$SetupDb,
     [switch]$SkipSystem,
@@ -91,13 +97,23 @@ function Protect-LocalFile {
     & icacls $Path /inheritance:r /grant:r "${account}:(R,W)" "SYSTEM:(F)" | Out-Null
 }
 
-function Read-PlainText {
-    param([string]$Prompt)
-    $secure = Read-Host -Prompt $Prompt -AsSecureString
-    $bstr = [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+function ConvertFrom-SecureStringPlain {
+    param([System.Security.SecureString]$Secure)
+    if ($null -eq $Secure -or $Secure.Length -eq 0) { return "" }
+    $bstr = [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($Secure)
     try { return [System.Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) }
     finally { [System.Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
 }
+
+function Read-PlainText {
+    param([string]$Prompt)
+    return (ConvertFrom-SecureStringPlain (Read-Host -Prompt $Prompt -AsSecureString))
+}
+
+# Senha do root em texto claro, mantida apenas em memória durante a execução.
+# O parâmetro público é SecureString para que a senha não fique na linha de
+# comando do processo nem no histórico do PowerShell.
+$RootPasswordPlain = ConvertFrom-SecureStringPlain $RootPassword
 
 # ------------------------------------------------------------------ modo gráfico
 if ($Gui) {
@@ -187,13 +203,13 @@ if (-not $SkipSystem) {
     if ($null -eq $mariaService) {
         if ($DryRun) { Write-Log "seria instalado MariaDB Server na porta $DbPort" }
         else {
-            if ([string]::IsNullOrWhiteSpace($RootPassword)) { $RootPassword = New-RandomHex 24 }
+            if ([string]::IsNullOrWhiteSpace($RootPasswordPlain)) { $RootPasswordPlain = New-RandomHex 24 }
             Write-Log "instalando MariaDB Server (serviço MariaDB, porta $DbPort)"
-            $override = "/passive PASSWORD=$RootPassword SERVICENAME=MariaDB PORT=$DbPort UTF8=1"
+            $override = "/passive PASSWORD=$RootPasswordPlain SERVICENAME=MariaDB PORT=$DbPort UTF8=1"
             & winget install -e --id MariaDB.Server --accept-package-agreements --accept-source-agreements --override $override | Out-Null
             Update-SessionPath
             $credentialFile = Join-Path $env:USERPROFILE ".erp-mariadb-root.txt"
-            Set-Content -LiteralPath $credentialFile -Value "root:$RootPassword" -Encoding utf8
+            Set-Content -LiteralPath $credentialFile -Value "root:$RootPasswordPlain" -Encoding utf8
             Protect-LocalFile $credentialFile
             Write-Log "senha root do MariaDB gravada em $credentialFile"
         }
@@ -279,13 +295,19 @@ JWT_SECRET=gere-um-segredo-longo-e-aleatorio
             Fail "cliente MariaDB não encontrado; instale o MariaDB Server ou remova -SetupDb"
         }
 
-        if ([string]::IsNullOrWhiteSpace($RootPassword)) {
+        # Ordem de procura da senha do root: parâmetro -RootPassword, variável de
+        # ambiente ERP_MARIADB_ROOT_PASSWORD (para execução não interativa via
+        # -File, que só aceita argumentos de texto), arquivo de credencial criado
+        # por este instalador e, por fim, pergunta ao operador.
+        if ([string]::IsNullOrWhiteSpace($RootPasswordPlain)) {
             $credentialFile = Join-Path $env:USERPROFILE ".erp-mariadb-root.txt"
-            if (Test-Path -LiteralPath $credentialFile) {
+            if (-not [string]::IsNullOrWhiteSpace($env:ERP_MARIADB_ROOT_PASSWORD)) {
+                $RootPasswordPlain = $env:ERP_MARIADB_ROOT_PASSWORD
+            } elseif (Test-Path -LiteralPath $credentialFile) {
                 $stored = (Get-Content -LiteralPath $credentialFile -Raw).Trim()
-                $RootPassword = $stored.Substring($stored.IndexOf(":") + 1)
+                $RootPasswordPlain = $stored.Substring($stored.IndexOf(":") + 1)
             } else {
-                $RootPassword = Read-PlainText "Senha do usuário root do MariaDB"
+                $RootPasswordPlain = Read-PlainText "Senha do usuário root do MariaDB"
             }
         }
 
@@ -305,12 +327,15 @@ FLUSH PRIVILEGES;
         Protect-LocalFile $sqlFile
         try {
             Write-Log "criando banco $DbName e usuário $DbUser"
-            $env:MYSQL_PWD = $RootPassword
-            & $client --host=127.0.0.1 --port=$DbPort --user=root --protocol=TCP --execute="source $sqlFile"
+            # O SQL entra por stdin em vez do comando `source` do cliente, que
+            # depende do parser de caminhos do próprio cliente. A senha do root
+            # vai por MYSQL_PWD; nenhuma senha aparece na linha de comando.
+            $env:MYSQL_PWD = $RootPasswordPlain
+            Get-Content -LiteralPath $sqlFile -Raw | & $client --host=127.0.0.1 --port=$DbPort --user=root --protocol=TCP
             $sqlExit = $LASTEXITCODE
-            Remove-Item Env:\MYSQL_PWD -ErrorAction SilentlyContinue
             if ($sqlExit -ne 0) { Fail "falha ao configurar o banco; verifique a senha root e o serviço MariaDB" }
         } finally {
+            Remove-Item Env:\MYSQL_PWD -ErrorAction SilentlyContinue
             Remove-Item -LiteralPath $sqlFile -Force -ErrorAction SilentlyContinue
         }
 
