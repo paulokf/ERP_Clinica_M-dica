@@ -9,7 +9,7 @@ O mesmo código-fonte roda em Linux e em Windows. O que muda é apenas o instala
 
 | Arquivo | Descrição |
 | --- | --- |
-| `erp-clinica-medica-completo-20260903T155603Z.tar.gz` | Pacote atual (Linux e Windows) |
+| `erp-clinica-medica-completo-20260903T165800Z.tar.gz` | Pacote atual (Linux e Windows) |
 | `erp-clinica-medica-completo-20260902T121306Z.tar.gz` | Pacote anterior, apenas Linux |
 | `instalar-pacote-linux-mint.sh` | Instalador para Linux Mint |
 | `instalar-pacote-windows.ps1` | Instalador para Windows 10/11 |
@@ -21,9 +21,9 @@ Cada pacote acompanha um arquivo `.sha256` para verificação de integridade.
 Baixe o pacote e o instalador para a mesma pasta e execute:
 
 ```bash
-sha256sum --check erp-clinica-medica-completo-20260903T155603Z.tar.gz.sha256
+sha256sum --check erp-clinica-medica-completo-20260903T165800Z.tar.gz.sha256
 chmod +x instalar-pacote-linux-mint.sh
-./instalar-pacote-linux-mint.sh --package erp-clinica-medica-completo-20260903T155603Z.tar.gz --setup-db
+./instalar-pacote-linux-mint.sh --package erp-clinica-medica-completo-20260903T165800Z.tar.gz --setup-db
 ```
 
 O instalador usa `apt-get` para preparar Node.js 22, pnpm, Git, ferramentas de compilação e MariaDB.
@@ -34,7 +34,7 @@ Baixe o mesmo pacote e o arquivo `instalar-pacote-windows.ps1` para a mesma past
 
 ```powershell
 Unblock-File .\instalar-pacote-windows.ps1
-powershell -ExecutionPolicy Bypass -File .\instalar-pacote-windows.ps1 -Package .\erp-clinica-medica-completo-20260903T155603Z.tar.gz -SetupDb
+powershell -ExecutionPolicy Bypass -File .\instalar-pacote-windows.ps1 -Package .\erp-clinica-medica-completo-20260903T165800Z.tar.gz -SetupDb
 ```
 
 Para conduzir a instalação por janelas gráficas, acrescente `-Gui`. Para conferir o fluxo sem alterar o sistema, use `-DryRun`.
@@ -44,8 +44,8 @@ O instalador usa `winget` para preparar Node.js 22, pnpm, Git e MariaDB, registr
 Para verificar a integridade do pacote no Windows, compare os dois valores:
 
 ```powershell
-(Get-FileHash .\erp-clinica-medica-completo-20260903T155603Z.tar.gz -Algorithm SHA256).Hash.ToLower()
-Get-Content .\erp-clinica-medica-completo-20260903T155603Z.tar.gz.sha256
+(Get-FileHash .\erp-clinica-medica-completo-20260903T165800Z.tar.gz -Algorithm SHA256).Hash.ToLower()
+Get-Content .\erp-clinica-medica-completo-20260903T165800Z.tar.gz.sha256
 ```
 
 ## Documentação
