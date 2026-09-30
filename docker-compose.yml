@@ -11,6 +11,8 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    networks:
+      - ophtha_net
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d clinicore"]
       interval: 5s
@@ -25,6 +27,8 @@ services:
       - "6379:6379"
     volumes:
       - redis_data:/data
+    networks:
+      - ophtha_net
 
   backend:
     build:
@@ -42,6 +46,8 @@ services:
     volumes:
       - ./backend:/app
       - reports_storage:/app/storage/reports
+    networks:
+      - ophtha_net
     depends_on:
       postgres:
         condition: service_healthy
@@ -58,6 +64,8 @@ services:
       - "3000:3000"
     environment:
       - NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
+    networks:
+      - ophtha_net
     depends_on:
       - backend
 
@@ -65,3 +73,9 @@ volumes:
   postgres_data:
   redis_data:
   reports_storage:
+
+# UNIFICAÇÃO DA REDE VIRTUAL
+networks:
+  ophtha_net:
+    name: ophtha_erp_bridge
+    driver: bridge
