@@ -1,22 +1,18 @@
-# docker-compose.yml
-version: '3.8'
-
 services:
   postgres:
     image: postgres:16-alpine
     container_name: clinicore_postgres
-    restart: always
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: clinicore_user
-      POSTGRES_PASSWORD: clinicore_password
-      POSTGRES_DB: clinicore_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: clinicore
     ports:
-      # Mapeado externamente na porta 5433 para evitar conflito com instâncias locais da 5432
-      - "5433:5432"
+      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U clinicore_user -d clinicore_db"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d clinicore"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -24,53 +20,48 @@ services:
   redis:
     image: redis:7-alpine
     container_name: clinicore_redis
-    restart: always
+    restart: unless-stopped
     ports:
       - "6379:6379"
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
+    volumes:
+      - redis_data:/data
 
   backend:
     build:
       context: ./backend
-      dockerfile: Dockerfile
+      dockerfile: ../docker/backend.Dockerfile
     container_name: clinicore_backend
-    restart: always
-    environment:
-      DATABASE_URL: postgresql+asyncpg://clinicore_user:clinicore_password@postgres:5432/clinicore_db
-      REDIS_URL: redis://redis:6379/0
-      PORT: 8000
+    restart: unless-stopped
     ports:
       - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/clinicore
+      - REDIS_URL=redis://redis:6379/0
+      - JWT_SECRET_KEY=supersecretkeyclinicore2026
+      - ALGORITHM=HS256
     volumes:
       - ./backend:/app
+      - reports_storage:/app/storage/reports
     depends_on:
       postgres:
         condition: service_healthy
       redis:
-        condition: service_healthy
+        condition: service_started
 
   frontend:
     build:
       context: ./frontend
-      dockerfile: Dockerfile
+      dockerfile: ../docker/frontend.Dockerfile
     container_name: clinicore_frontend
-    restart: always
-    environment:
-      NEXT_PUBLIC_API_URL: http://localhost:8000
-      NODE_ENV: development
+    restart: unless-stopped
     ports:
       - "3000:3000"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-      - /app/.next
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
     depends_on:
       - backend
 
 volumes:
   postgres_data:
-
+  redis_data:
+  reports_storage:
