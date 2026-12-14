@@ -1,77 +1,11 @@
-LICENÇA PROPRIETÁRIA — CliniCore ERP
-Copyright (c) 2026 [RAZÃO SOCIAL DA EMPRESA] — CNPJ [CNPJ]
-Todos os direitos reservados.
+Copyright (c) 2026 Paulo Katsuda Filho. Todos os direitos reservados.
 
-Este software, incluindo código-fonte, código-objeto, documentação,
-esquemas de banco de dados, scripts de instalação, arquivos de configuração,
-manuais, material gráfico e quaisquer obras derivadas (em conjunto, "Software"),
-é propriedade exclusiva de [RAZÃO SOCIAL DA EMPRESA] e é protegido pelas leis
-brasileiras de direito autoral (Lei nº 9.610/1998), pela Lei de Software
-(Lei nº 9.609/1998) e por tratados internacionais aplicáveis.
+Este repositório é disponibilizado exclusivamente para leitura e avaliação.
+Nenhuma parte do código-fonte, documentação, modelo de dados ou material
+deste repositório pode ser copiada, modificada, distribuída, sublicenciada,
+publicada, incorporada a outro projeto ou utilizada, por qualquer meio e para
+qualquer finalidade, sem autorização prévia e por escrito do titular dos
+direitos autorais.
 
-NENHUMA LICENÇA É CONCEDIDA POR PADRÃO.
-
-O acesso ao Software, por qualquer meio, NÃO transfere titularidade,
-NÃO concede licença de uso e NÃO autoriza cópia, modificação, distribuição,
-sublicenciamento, venda, aluguel, empréstimo, engenharia reversa,
-descompilação, nem criação de obras derivadas.
-
-1. AUTORIZAÇÃO DE USO
-   1.1. O uso do Software é permitido exclusivamente a pessoas físicas ou
-        jurídicas que tenham firmado instrumento de autorização escrito com
-        [RAZÃO SOCIAL DA EMPRESA] ("Contrato de Licença").
-   1.2. A autorização é pessoal, intransferível, não exclusiva, revogável e
-        limitada ao escopo, prazo, número de instalações e número de usuários
-        expressamente previstos no Contrato de Licença.
-   1.3. Na ausência de Contrato de Licença firmado, qualquer uso constitui
-        violação de direito autoral, sujeitando o infrator às sanções civis
-        (arts. 101 a 110 da Lei nº 9.610/1998) e penais (arts. 184 do Código
-        Penal e Lei nº 9.609/1998) aplicáveis.
-
-2. RESTRIÇÕES
-   2.1. É vedado remover, alterar ou ocultar avisos de copyright, marca d'água,
-        identificadores de licença ou mecanismos técnicos de proteção.
-   2.2. É vedado usar o Software para prestar serviços a terceiros na forma de
-        SaaS, outsourcing, time-sharing ou cessão de uso não autorizada
-        expressamente por escrito.
-   2.3. É vedado utilizar o Software em ambiente que processe dados de
-        pacientes sem aderência integral à LGPD (Lei nº 13.709/2018) e às
-        normas do CFM aplicáveis ao prontuário eletrônico.
-
-3. DADOS E PRIVACIDADE
-   3.1. Quando o Software for instalado em ambiente do Cliente, o Cliente
-        atua como Controlador dos dados pessoais tratados, respondendo
-        integralmente pela conformidade com a LGPD.
-   3.2. [RAZÃO SOCIAL DA EMPRESA] atua como Operador somente nas hipóteses
-        expressamente previstas em contrato.
-
-4. GARANTIAS E RESPONSABILIDADE
-   4.1. O SOFTWARE É FORNECIDO "NO ESTADO EM QUE SE ENCONTRA" ("AS IS"),
-        SEM GARANTIAS DE QUALQUER NATUREZA, EXPRESSAS OU IMPLÍCITAS,
-        INCLUINDO, MAS NÃO SE LIMITANDO A, GARANTIAS DE COMERCIALIZAÇÃO,
-        ADEQUAÇÃO A PROPÓSITO ESPECÍFICO E NÃO VIOLAÇÃO.
-   4.2. EM NENHUMA HIPÓTESE [RAZÃO SOCIAL DA EMPRESA], SEUS SÓCIOS,
-        FUNCIONÁRIOS OU FORNECEDORES SERÃO RESPONSÁVEIS POR DANOS DIRETOS,
-        INDIRETOS, INCIDENTAIS, ESPECIAIS, CONSEQUENCIAIS OU PUNITIVOS
-        DECORRENTES DO USO OU DA IMPOSSIBILIDADE DE USO DO SOFTWARE,
-        INCLUINDO PERDA DE DADOS, LUCROS CESSANTES OU INTERRUPÇÃO DE
-        ATIVIDADE, AINDA QUE ADVERTIDOS DA POSSIBILIDADE DE TAIS DANOS.
-   4.3. A responsabilidade total agregada de [RAZÃO SOCIAL DA EMPRESA],
-        em qualquer hipótese, fica limitada ao valor efetivamente pago pelo
-        Cliente a título de licença nos 12 (doze) meses anteriores ao evento.
-
-5. RESCISÃO
-   5.1. A violação de qualquer cláusula desta licença enseja rescisão imediata
-        da autorização de uso, independentemente de notificação.
-   5.2. Em caso de rescisão, o Cliente deverá cessar imediatamente o uso e
-        destruir todas as cópias em seu poder, no prazo de 5 (cinco) dias.
-
-6. FORO E LEI APLICÁVEL
-   6.1. Esta licença é regida pelas leis da República Federativa do Brasil.
-   6.2. Fica eleito o foro da Comarca de [CIDADE/UF] para dirimir quaisquer
-        controvérsias, com renúncia a qualquer outro, por mais privilegiado
-        que seja.
-
-7. CONTATO PARA AUTORIZAÇÃO
-   Solicitações de licença: [EMAIL DE CONTATO]
-   Endereço: [ENDEREÇO COMPLETO]
+O código é fornecido "no estado em que se encontra", sem garantia de qualquer
+natureza, expressa ou implícita.
